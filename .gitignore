@@ -1,0 +1,3 @@
+# Local portable compiler, SDK, intermediates, and game executables
+.build/
+__pycache__/

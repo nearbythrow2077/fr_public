@@ -10,7 +10,9 @@
 #include "genoverlay.hpp"
 #include "rtmanager.hpp"
 
+#ifndef WAITFORKEY
 #define WAITFORKEY  1
+#endif
 
 /****************************************************************************/
 
@@ -24,9 +26,16 @@ sF32 GlobalFps;
 
 
 extern "C" sU8 DebugData[];
+#ifdef KKRIEGER_EMBED_DATA
+extern "C" sU8 EmbeddedGameData[];
+#endif
 static sU8* PtrTable[] =
 {
+#ifdef KKRIEGER_EMBED_DATA
+  EmbeddedGameData,
+#else
   (sU8 *) 0x54525450,     // entry 0: export data ('PTRT')
+#endif
   (sU8 *) 0x454C4241,     // entry 1: viruzII tune ('ABLE')
 };
 
@@ -166,7 +175,7 @@ sBool sAppHandler(sInt code,sDInt value)
   static const sInt aspectRatios[][2] = { { 4,3 }, { 5,4 }, { 16,9 }, { 16,10 }, { 2,1 } };
 
   sInt beat;
-  static sU8 *data;
+  static const sU8 *data;
   sViewport vp,clearvp;
   sInt i,max;
   sF32 curfps;
@@ -207,6 +216,9 @@ sBool sAppHandler(sInt code,sDInt value)
     break;
 
   case sAPPCODE_INIT:
+    // Players without a configuration dialog still need to select their data.
+    if(!data)
+      sAppHandler(sAPPCODE_CONFIG,0);
     Document = new KDoc;
 
     Document->Init(data);

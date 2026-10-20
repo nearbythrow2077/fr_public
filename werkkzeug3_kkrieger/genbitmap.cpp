@@ -2992,6 +2992,7 @@ GenBitmap * __stdcall Bitmap_Render(KOp *op,class GenIPP *ipp,sInt xs,sInt ys)
 
 /****************************************************************************/
 
+#if sLINK_MINMESH
 GenBitmap * __stdcall Bitmap_RenderAuto(KOp *op,class GenMinMesh *mesh,sInt xs,sInt ys,sInt flags)
 {
   NOTEXTURES0();
@@ -3095,6 +3096,8 @@ GenBitmap * __stdcall Bitmap_RenderAuto(KOp *op,class GenMinMesh *mesh,sInt xs,s
   
   return bm;
 }
+
+#endif
 
 /****************************************************************************/
 /***                                                                      ***/

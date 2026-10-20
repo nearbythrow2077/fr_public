@@ -14,12 +14,16 @@
 
 #define sPLAYER_SCREENX     800
 #define sPLAYER_SCREENY     600
+#ifndef sPLAYER_FULLSCREEN
 #define sPLAYER_FULLSCREEN  !sDEBUG
+#endif
 #define sPLAYER_DIALOG      1
 
 #define sINTRO_NO_ALT_TAB   0 // setting this to 1 saves ~190 bytes
 
-#if !sINTRO
+#if defined(KKRIEGER)
+const sChar *sWindowTitle=".kkrieger (source build)";
+#elif !sINTRO
 const sChar *sWindowTitle=".theprodukkt";
 #else
 const sChar *sWindowTitle="fr-044: patient zero";
@@ -116,7 +120,7 @@ sBool IntroHighTexRes = sTRUE;
 const sInt IntroScreenX=sPLAYER_SCREENX;
 const sInt IntroScreenY=sPLAYER_SCREENY;
 const sInt IntroFlags = sPLAYER_FULLSCREEN ? sSF_FULLSCREEN : 0;
-const sInt IntroTargetAspect = 0;
+sInt IntroTargetAspect = 0;
 sBool IntroHighTexRes = sTRUE;
 #endif
 sInt IntroLoop;
@@ -386,6 +390,8 @@ void __cdecl operator delete(void *p)
 
 #if sINTRO
 
+// The default process heap is also used by Direct3D and audio threads.
+// Keep serialized allocation enabled for those concurrent users.
 void checkHeap()
 {
   HeapValidate(GetProcessHeap(),0,0);
@@ -393,24 +399,24 @@ void checkHeap()
 
 void * __cdecl operator new(unsigned int size)
 {
-	return HeapAlloc(GetProcessHeap(),HEAP_NO_SERIALIZE,size);
+	return HeapAlloc(GetProcessHeap(),0,size);
 }
 
 void * __cdecl operator new[](unsigned int size)
 {
-  return HeapAlloc(GetProcessHeap(),HEAP_NO_SERIALIZE,size);
+  return HeapAlloc(GetProcessHeap(),0,size);
 }
 
 void __cdecl operator delete(void *ptr)
 {
   if(ptr)
-  	HeapFree(GetProcessHeap(),HEAP_NO_SERIALIZE,ptr);
+    HeapFree(GetProcessHeap(),0,ptr);
 }
 
 void __cdecl operator delete[](void *ptr)
 {
   if(ptr)
-  	HeapFree(GetProcessHeap(),HEAP_NO_SERIALIZE,ptr);
+    HeapFree(GetProcessHeap(),0,ptr);
 }
 
 int __cdecl _purecall()
